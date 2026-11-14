@@ -56,6 +56,7 @@ vim.api.nvim_create_autocmd("FileType", {
         "yaml",
         "diff",
         "bash",
+        "teal",
         -- "odin", -- FIXME: doesnt work probably outdated.
     },
     callback = function(args) vim.treesitter.start() end,
@@ -480,5 +481,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- vim.filetype.add({ extension = { act = "act" } })
 -- vim.filetype.add({ extension = { aocl = "aocl" } }) -- AOC Language Challenge
 -- vim.filetype.add({ extension = { stacks = "stacks" } }) -- AOC Language Challenge
+vim.filetype.add({ extension = { dreck = "dreck" } }) -- Dreck Language
 
 print("Were vimming.. Have a nice day hacking! (@<@)")

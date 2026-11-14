@@ -1,3 +1,4 @@
+vim.opt.ft = "abap"
 vim.opt.colorcolumn = "80"
 vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2

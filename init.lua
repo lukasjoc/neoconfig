@@ -11,7 +11,6 @@ vim.notify = function(msg, level, opts)
     return notify(msg, level, opts)
 end
 
-
 vim.g.mapleader = ","
 vim.g.maplocalleader = ","
 vim.opt.title = true
@@ -93,7 +92,6 @@ vim.opt.rtp:prepend(lazypath)
 
 -- Lazy (TODO: Try to reduce dependencies)
 local lazyPackages = {
-    { "neovim/nvim-lspconfig", }, -- @deprecated (eslint :eyes:)
     { "nvim-lua/plenary.nvim" },
     { "nvim-telescope/telescope.nvim", tag = "v0.2.1" },
     { "lukasjoc/nvim-align" },
@@ -185,19 +183,20 @@ local lazyPackages = {
 
 require("lazy").setup(lazyPackages, {})
 
-vim.cmd.colorscheme("catppuccin")
+-- vim.cmd.colorscheme("catppuccin")
+vim.cmd.colorscheme("zenburn")
 
-local hi = vim.api.nvim_set_hl
-hi(0, "Normal", { bg = "#000000" })
-hi(0, "NormalFloat", { link = "Float" })
-hi(0, "ColorColumn", { bg = "#11111b" })
-hi(0, "SignColumn", { bg = "#1d1a22" })
-hi(0, "Comment", { fg = "#82a282", italic = true })
-hi(0, "@comment", { link = "Comment" })
-hi(0, "@comment.note", { fg = "LightBlue", bg = "NONE", bold = true })
-hi(0, "@comment.warning", { fg = "Orange", bg = "NONE", bold = true })
-hi(0, "@comment.todo", { fg = "LightBlue", bg = "NONE", bold = true })
-hi(0, "@comment.error", { fg = "Red", bg = "NONE", bold = true })
+-- local hi = vim.api.nvim_set_hl
+-- hi(0, "Normal", { bg = "#000000" })
+-- hi(0, "NormalFloat", { link = "Float" })
+-- hi(0, "ColorColumn", { bg = "#11111b" })
+-- hi(0, "SignColumn", { bg = "#1d1a22" })
+-- hi(0, "Comment", { fg = "#82a282", italic = true })
+-- hi(0, "@comment", { link = "Comment" })
+-- hi(0, "@comment.note", { fg = "LightBlue", bg = "NONE", bold = true })
+-- hi(0, "@comment.warning", { fg = "Orange", bg = "NONE", bold = true })
+-- hi(0, "@comment.todo", { fg = "LightBlue", bg = "NONE", bold = true })
+-- hi(0, "@comment.error", { fg = "Red", bg = "NONE", bold = true })
 
 require("telescope").setup({
     pickers = {
@@ -238,21 +237,16 @@ vim.keymap.set("n", "<leader><leader>s", make_picker_for_cmd(require("telescope.
 vim.keymap.set("n", "<leader><leader>r", make_picker_for_cmd(require("telescope.builtin").resume), {})
 vim.keymap.set("n", "<leader><leader>b", make_picker_for_cmd(require("telescope.builtin").buffers), {})
 
--- if vim.loop.fs_stat(vim.loop.cwd() .. "/" .. ".oxlintrc.json") then
---     vim.lsp.enable("oxlint")
--- else
---     -- TODO: lspconfig sets up the client commands in a certain way that i dont get
---     -- out of the box with `vim.lsp.` so i have to find a way to achive that as well.
-require("lspconfig").eslint.setup({
-    cmd = { "vscode-eslint-language-server", "--stdio" },
-    filetypes = { "vue", "typescript", "javascript" },
-})
--- end
-
 --- @return string
 local nvm_bin = function()
     local nvm_bin = require("os").getenv("NVM_BIN") or ""
     return string.match(nvm_bin, "(.*)/", nil) or ""
+end
+
+local function no_format(client)
+    -- NOTE: disables formatting capabilities; (tested with typescript and vue lsps)
+    client.server_capabilities.documentFormattingProvider = false
+    client.server_capabilities.documentRangeFormattingProvider = false
 end
 
 vim.lsp.config("typescript", {
@@ -268,11 +262,13 @@ vim.lsp.config("typescript", {
         },
     },
     filetypes = { "typescript", "javascript", "vue" },
+    on_attach = no_format,
 })
 
 vim.lsp.config("vue", {
     cmd = { "vue-language-server", "--stdio" },
     filetypes = { "vue" },
+    on_attach = no_format,
     on_init = function(client)
         client.handlers["tsserver/request"] = function(_, result, context)
             local ts_clients = vim.lsp.get_clients({ bufnr = context.bufnr, name = "typescript" })
@@ -464,11 +460,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
         vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
         vim.keymap.set("n", "gl", vim.lsp.buf.definition, opts)
         vim.keymap.set({ "n", "v" }, "<leader>we", function()
-            if #vim.lsp.get_clients({ name = "eslint" }) > 0 then
-                vim.api.nvim_command("EslintFixAll")
-            else
-                vim.lsp.buf.format({ async = true })
-            end
+            vim.lsp.buf.format({ async = true })
         end, opts)
         vim.keymap.set("n", "<leader><leader>e", make_picker_for_cmd(require("telescope.builtin").diagnostics), opts)
         vim.keymap.set("n", "U", make_picker_for_cmd(require("telescope.builtin").lsp_references), opts)
